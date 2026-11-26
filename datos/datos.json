@@ -1,0 +1,37 @@
+{
+  "sucursales": [
+    {"id":"SJO","nombre":"San José · centro de distribución","capacidadKg":1200,"base":1200,"modalidades":["bicicleta","furgoneta","camion-consolidado","aereo"]},
+    {"id":"HER","nombre":"Heredia","capacidadKg":180,"base":1100,"modalidades":["bicicleta","furgoneta","camion-consolidado"]},
+    {"id":"ALA","nombre":"Alajuela","capacidadKg":250,"base":1150,"modalidades":["bicicleta","furgoneta","camion-consolidado","aereo"]},
+    {"id":"CAR","nombre":"Cartago","capacidadKg":200,"base":1100,"modalidades":["bicicleta","furgoneta","camion-consolidado"]},
+    {"id":"LIM","nombre":"Limón","capacidadKg":320,"base":1300,"modalidades":["furgoneta","camion-consolidado","aereo"]},
+    {"id":"LIB","nombre":"Liberia","capacidadKg":300,"base":1300,"modalidades":["furgoneta","camion-consolidado","aereo"]}
+  ],
+  "distancias": {
+    "SJO":{"SJO":0,"HER":12,"ALA":21,"CAR":27,"LIM":160,"LIB":215},
+    "HER":{"SJO":12,"HER":0,"ALA":14,"CAR":39,"LIM":170,"LIB":207},
+    "ALA":{"SJO":21,"HER":14,"ALA":0,"CAR":49,"LIM":181,"LIB":196},
+    "CAR":{"SJO":27,"HER":39,"ALA":49,"CAR":0,"LIM":157,"LIB":244},
+    "LIM":{"SJO":160,"HER":170,"ALA":181,"CAR":157,"LIM":0,"LIB":359},
+    "LIB":{"SJO":215,"HER":207,"ALA":196,"CAR":244,"LIM":359,"LIB":0}
+  },
+  "modalidades": [
+    {"id":"bicicleta","nombre":"Bicicleta de carga","bajaEmision":true,"refrigerada":false,"capacidadKg":25,"capacidadPaquetes":4,"dimensionCm":75,"minKm":0,"maxKm":25,"velocidadKmh":15,"preparacionHoras":0.25,"porKg":70,"porKm":20,"factorEmision":0,"unidad":"vehículo-km"},
+    {"id":"furgoneta","nombre":"Furgoneta individual","bajaEmision":false,"refrigerada":true,"capacidadKg":300,"capacidadPaquetes":1,"dimensionCm":160,"minKm":0,"maxKm":500,"velocidadKmh":45,"preparacionHoras":0.5,"porKg":95,"porKm":24,"factorEmision":0.25561,"unidad":"vehículo-km"},
+    {"id":"camion-consolidado","nombre":"Camión consolidado","bajaEmision":false,"refrigerada":true,"capacidadKg":800,"capacidadPaquetes":20,"dimensionCm":200,"minKm":0,"maxKm":500,"velocidadKmh":40,"preparacionHoras":1,"porKg":75,"porKm":18,"factorEmision":0.49548,"unidad":"vehículo-km"},
+    {"id":"aereo","nombre":"Carga aérea","bajaEmision":false,"refrigerada":false,"capacidadKg":400,"capacidadPaquetes":12,"dimensionCm":130,"minKm":150,"maxKm":500,"velocidadKmh":300,"preparacionHoras":0.5,"porKg":250,"porKm":45,"factorEmision":2.52,"unidad":"tonelada-km"}
+  ],
+  "politica": {
+    "pesoMinimoKg":0.1, "pesoMaximoKg":250, "dimensionNormalCm":100, "dimensionMaximaCm":200,
+    "divisorVolumetrico":5000, "diasBodega":3, "diasFrio":1, "umbralOcupacion":80,
+    "recargoUrgente":1500, "recargoFragil":500, "recargoFrio":950, "recargoDimension":800,
+    "descuentoLimpio":0.10, "descuentoConsolidado":0.08
+  },
+  "referencias": {
+    "fechaConsulta":"2026-11-23",
+    "vehiculos":"https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025",
+    "aereo":"https://assets.publishing.service.gov.uk/media/6846b0870392ed9b784c0187/2025-GHG-CF-methodology-paper.pdf",
+    "alcance":"Emisiones de operación estimadas con factores británicos de 2025 como referencia. Furgoneta diésel promedio y camión rígido diésel de 3,5 a 7,5 t por vehículo-km. Carga aérea doméstica por tonelada-km, sin ajustes por distancia ni forzamiento radiativo. La bicicleta de pedales no quema combustible. Se excluyen retorno, refrigeración y ciclo de vida.",
+    "supuestos":"Red académica de seis sucursales, con bodega central en San José. Distancias aproximadas, capacidades, velocidades y tarifas simuladas en colones. La referencia es una furgoneta individual por paquete. Se distribuye la emisión de una ruta según el peso real. Se aplica un solo descuento, el mayor elegible, sobre transporte antes de recargos."
+  }
+}

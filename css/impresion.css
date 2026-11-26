@@ -1,0 +1,24 @@
+@page { margin: 1.5cm; }
+:root, :root[data-tema] {
+  color-scheme: light;
+  --texto: #111111;
+  --secundario: #333333;
+  --papel: #ffffff;
+  --fondo: #ffffff;
+  --marca: #111111;
+  --sobre-marca: #ffffff;
+  --suave: #eeeeee;
+  --borde: #888888;
+}
+body { display: block; }
+body > header, body > footer, nav, .saltar-contenido, #avisos, form, .acciones,
+button, input, select, textarea { display: none; }
+main { width: 100%; max-width: none; padding: 0; }
+body:has(.imprimible-current) main > section > :not(.imprimible-current) { display: none; }
+main article { border: 0; padding: 0; }
+.imprimible-current::before { content: "EcoEnvíos S.A."; font-weight: bold; }
+.imprimible-current h3 { margin-top: var(--p3); }
+.imprimible-current #carga-ruta :is(th, td):last-child { display: none; }
+.tabla-scroll { overflow: visible; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }

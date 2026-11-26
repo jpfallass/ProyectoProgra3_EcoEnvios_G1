@@ -1,0 +1,13 @@
+:root {
+  color-scheme: dark;
+  --papel: #19251f;
+  --fondo: #101a15;
+  --texto: #ebf3ed;
+  --secundario: #c0cdc4;
+  --borde: #829789;
+  --marca: #a0dfb9;
+  --sobre-marca: #122a1d;
+  --suave: #263a30;
+  --error: #ffa89a;
+  --foco: #ffbb7e;
+}

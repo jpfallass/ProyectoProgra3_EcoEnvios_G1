@@ -1,0 +1,126 @@
+/* Los nombres describen el componente; la paleta y las escalas se comparten entre vistas. */
+:root {
+  color-scheme: light;
+  --papel: #ffffff;
+  --fondo: #f4f6f3;
+  --texto: #172c25;
+  --secundario: #415950;
+  --borde: #72847a;
+  --marca: #17533d;
+  --sobre-marca: #ffffff;
+  --suave: #e1eee6;
+  --error: #922e23;
+  --foco: #a64309;
+  --p1: .25rem;
+  --p2: .5rem;
+  --p3: .75rem;
+  --p4: 1rem;
+  --p5: 1.5rem;
+  --p6: 2rem;
+  --p7: 3rem;
+  --letra-menor: .875rem;
+  --letra-base: 1rem;
+  --letra-media: 1.2rem;
+  --letra-grande: 1.6rem;
+  --letra-titulo: 2rem;
+  --radio: .35rem;
+  --ancho: 78rem;
+}
+* { box-sizing: border-box; }
+body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: var(--letra-base)/1.5 system-ui, sans-serif;
+}
+body > header, body > nav, main, footer { padding: var(--p4); min-width: 0; }
+body > header { background: var(--marca); color: var(--sobre-marca); }
+h1, h2, h3, h4, p, ul, ol, dl, figure { margin: 0 0 var(--p3); }
+h1, h2, h3, h4, legend { line-height: 1.22; }
+h1 { font-size: var(--letra-titulo); }
+h2 { font-size: var(--letra-grande); margin-bottom: var(--p5); }
+h3 { font-size: var(--letra-media); }
+h4 { font-size: var(--letra-base); }
+header p, header h1 { margin-bottom: 0; }
+nav { background: var(--papel); border-bottom: 1px solid var(--borde); }
+nav ul, .acciones, .tarjetas, form, fieldset { display: flex; flex-wrap: wrap; gap: var(--p3); }
+nav ul { list-style: none; margin: 0; padding: 0; gap: var(--p1); }
+a { color: var(--marca); }
+nav a { display: block; border-radius: var(--radio); padding: var(--p2) var(--p3); }
+nav a[aria-current="page"] { background: var(--marca); color: var(--sobre-marca); font-weight: 700; }
+nav a:hover, button:hover:enabled { text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.saltar-contenido { position: absolute; top: 0; left: var(--p2); transform: translateY(-130%); background: var(--papel); padding: var(--p2); }
+.saltar-contenido:focus-visible { transform: none; }
+main section > form, article, .tabla-scroll, #catalogo table { margin-bottom: var(--p5); }
+fieldset, article, .tarjetas > div { padding: var(--p4); background: var(--papel); border: 1px solid var(--borde); border-radius: var(--radio); min-width: 0; }
+form { flex-direction: column; align-items: stretch; min-width: 0; flex-wrap: nowrap; }
+fieldset { margin: 0; max-width: 100%; flex-direction: column; align-items: stretch; }
+legend, caption, figcaption { font-weight: 700; text-align: left; }
+legend { padding: 0 var(--p2); }
+.campo { display: flex; flex-direction: column; gap: var(--p1); min-width: 0; }
+label { font-weight: 600; }
+input, select, textarea, button {
+  font: inherit; color: var(--texto); background: var(--papel);
+  border: 1px solid var(--borde); border-radius: var(--radio);
+  padding: var(--p2) var(--p3); max-width: 100%; min-width: 0;
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--marca); }
+input:invalid:focus, select:invalid:focus, textarea:invalid:focus, [aria-invalid="true"] { border-color: var(--error); }
+button {
+  cursor: pointer; font-weight: 600; color: var(--marca); border-color: var(--marca);
+}
+button[type="submit"] { background: var(--marca); color: var(--sobre-marca); }
+button:disabled { cursor: default; color: var(--secundario); border-color: var(--borde); background: var(--suave); }
+.acciones { align-items: center; margin-block: var(--p3); }
+.aviso, #mensaje:not(:empty), .error:not(:empty) {
+  border-inline-start: var(--p1) solid var(--marca); background: var(--suave);
+  margin-block: var(--p3); padding: var(--p3);
+}
+.error:not(:empty) { border-color: var(--error); color: var(--error); }
+#mensaje:empty, .error:empty { margin: 0; }
+.tabla-scroll { overflow-x: auto; min-width: 0; max-width: 100%; }
+#registro p, #seguimiento dd { overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; background: var(--papel); }
+caption { color: var(--secundario); padding-block: var(--p2); }
+th, td { text-align: left; padding: var(--p2); border-bottom: 1px solid var(--borde); vertical-align: top; }
+thead th { background: var(--suave); }
+th button { font-weight: inherit; border: 0; padding: var(--p1); background: transparent; text-align: left; }
+.tarjetas { margin: var(--p3) 0; }
+.tarjetas > div { flex: 1 1 11rem; }
+dt { font-weight: 600; color: var(--secundario); }
+dd { margin: 0 0 var(--p2); }
+.tarjetas dd { font-size: var(--letra-media); font-weight: 700; }
+.grafico ul { list-style: none; padding: 0; }
+.grafico li { display: grid; grid-template-columns: minmax(5rem, 1fr) 2fr auto; gap: var(--p2); align-items: center; }
+.grafico meter { width: 100%; }
+footer { border-top: 1px solid var(--borde); color: var(--secundario); font-size: var(--letra-menor); }
+[hidden] { display: none; }
+
+/* Dos campos caben por línea, sin acortar el espacio de escritura en teléfonos. */
+@media (min-width: 40rem) {
+  #form-envio fieldset, #form-cliente fieldset { flex-direction: row; align-items: end; }
+  .campo { flex: 1 1 14rem; }
+  form > button { align-self: flex-start; }
+  .filtros fieldset, #filtros-seguimiento fieldset { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+}
+/* En escritorio la navegación puede quedar junto a las tablas. */
+@media (min-width: 64rem) {
+  body { grid-template-columns: 12rem minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+  body > header, footer { grid-column: 1 / -1; }
+  nav { grid-column: 1; grid-row: 2; border-bottom: 0; border-right: 1px solid var(--borde); }
+  nav ul { flex-direction: column; }
+  main { grid-column: 2; grid-row: 2; padding: var(--p6); }
+  .filtros fieldset, #filtros-seguimiento fieldset { grid-template-columns: auto 1fr auto 1fr; }
+}
+/* Limita el ancho de lectura en monitores grandes. */
+@media (min-width: 82rem) {
+  main { width: 100%; max-width: var(--ancho); padding-inline: var(--p7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none; transition: none; scroll-behavior: auto; }
+}

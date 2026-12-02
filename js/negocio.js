@@ -1,3 +1,4 @@
+// Estados a los que un usuario puede mover un envío manualmente desde seguimiento
 export const transicionesManuales = {
   'registrado': ['en bodega'],
   'en bodega': ['devuelto'],
@@ -6,13 +7,15 @@ export const transicionesManuales = {
   'entregado': [],
   'devuelto': []
 };
-
+// Grafo completo de transiciones válidas (incluye transiciones automáticas por gestión de rutas)
 export const transiciones = {
   ...transicionesManuales,
   'en bodega': ['asignado a ruta', 'devuelto'],
   'asignado a ruta': ['en bodega', 'en ruta']
 };
-
+/**
+ * Aserción de regla de negocio: lanza un Error asociado al campo de formulario específico si falla.
+ */
 function exigir(condicion, mensaje, campo) {
   if (!condicion) {
     const error = new Error(mensaje);
@@ -38,13 +41,17 @@ function modoPorId(catalogo, id) {
   exigir(modo, 'Seleccione una modalidad del catálogo.', 'modalidad');
   return modo;
 }
-
+/**
+ * Valida que origen y destino sean distintos y retorna la distancia en km desde la matriz del catálogo.
+ */
 function distanciaTrayecto(catalogo, origen, destino) {
   sucursal(catalogo, destino, 'sucursalDestino');
   exigir(origen !== destino, 'El destino debe ser distinto del origen.', 'sucursalDestino');
   return catalogo.distancias[origen][destino];
 }
-
+/**
+ * Valida peso real, dimensiones y sobredimensión; calcula el peso volumétrico y facturable.
+ */
 function verificarPaquete(politica, entrada) {
   const { pesoRealKg, dimensionesCm, tipoContenido, autorizado } = entrada;
   exigir(Number.isFinite(pesoRealKg) && pesoRealKg >= politica.pesoMinimoKg &&
@@ -60,28 +67,40 @@ function verificarPaquete(politica, entrada) {
   exigir(['general', 'frágil', 'frío'].includes(tipoContenido),
     'Seleccione un tipo de contenido válido.', 'tipoContenido');
   const { largo, ancho, alto } = dimensionesCm;
+    // Peso volumétrico estándar: (L × A × H) / divisor logístico
+
   const pesoVolumetricoKg = largo * ancho * alto / politica.divisorVolumetrico;
+    // Se factura el mayor entre el peso físico y el espacio volumétrico ocupado
   const pesoFacturableKg = Math.max(pesoRealKg, pesoVolumetricoKg);
   exigir(pesoFacturableKg <= politica.pesoMaximoKg,
     `El volumen supera el límite de ${politica.pesoMaximoKg} kg facturables. Revise las dimensiones.`, 'largo');
   return { pesoVolumetricoKg, pesoFacturableKg, dimensionMayor: Math.max(largo, ancho, alto) };
 }
-
+/**
+ * Evalúa si una modalidad de transporte opera en el rango de kilómetros del trayecto.
+ */
 function cubreDistancia(modo, distancia) {
   if (modo.id === 'bicicleta') return distancia < modo.maxKm;
   return distancia > modo.minKm && distancia <= modo.maxKm;
 }
 
+/**
+ * Calcula la huella de carbono (kg CO2e) según la unidad de emisión del vehículo (por viaje o tonelada-km).
+ */
 function emisiones(modo, distancia, pesoRealKg) {
   const carga = modo.unidad === 'tonelada-km' ? pesoRealKg / 1000 : 1;
   return modo.factorEmision * distancia * carga;
 }
 
-// Cada componente se cobra en colones enteros para que el desglose coincida con el total.
+/**
+ * Calcula el desglose económico completo (base, peso, distancia, recargos y descuentos).
+ * Cada componente se cobra en colones enteros para que el desglose coincida con el total.
+ */
 function calcularTarifa(politica, base, modo, entrada, paquete, distancia, consolidado) {
   const porPeso = Math.round(modo.porKg * paquete.pesoFacturableKg);
   const porDistancia = Math.round(modo.porKm * distancia);
   const transporte = base + porPeso + porDistancia;
+    // Aplicación de recargos operativos según características especiales del envío
   const extras = [];
   if (entrada.urgente) extras.push({ concepto: 'Urgencia', monto: politica.recargoUrgente });
   if (entrada.tipoContenido === 'frágil') extras.push({ concepto: 'Manejo frágil', monto: politica.recargoFragil });
@@ -90,6 +109,7 @@ function calcularTarifa(politica, base, modo, entrada, paquete, distancia, conso
     extras.push({ concepto: 'Sobredimensión autorizada', monto: politica.recargoDimension });
   }
   const recargos = extras.reduce((suma, rubro) => suma + rubro.monto, 0);
+    // Descuentos ambientales o por consolidación (no aplican en envíos urgentes; prevalece el mayor porcentaje)
   const tasaLimpia = modo.bajaEmision ? politica.descuentoLimpio : 0;
   const tasaConsolidada = consolidado ? politica.descuentoConsolidado : 0;
   const descuento = entrada.urgente ? 0 : Math.round(transporte * Math.max(tasaLimpia, tasaConsolidada));
@@ -105,16 +125,20 @@ function calcularTarifa(politica, base, modo, entrada, paquete, distancia, conso
   });
   return { base, porPeso, porDistancia, recargos, descuento, total: transporte + recargos - descuento, detalle };
 }
-
+/**
+ * Filtra las modalidades compatibles con el trayecto y características del paquete,
+ * devolviendo opciones cotizadas y ordenadas de menor a mayor impacto ambiental.
+ */
 export function cotizar(catalogo, entrada) {
   const origen = sucursal(catalogo, entrada.sucursalOrigen, 'sucursalOrigen');
   const distanciaKm = distanciaTrayecto(catalogo, origen.id, entrada.sucursalDestino);
   const paquete = verificarPaquete(catalogo.politica, entrada);
   const { pesoVolumetricoKg, pesoFacturableKg, dimensionMayor } = paquete;
+    // Línea base ambiental: cuánto emitiría una furgoneta estándar realizando el viaje individual
   const referenciaKgCO2e = emisiones(modoPorId(catalogo, 'furgoneta'), distanciaKm, entrada.pesoRealKg);
   const campoDimension = ['largo', 'ancho', 'alto'].find(campo => entrada.dimensionesCm[campo] === dimensionMayor);
   const campoPeso = pesoVolumetricoKg > entrada.pesoRealKg ? campoDimension : 'pesoRealKg';
-
+  // Filtros sucesivos de viabilidad operativa
   let viables = catalogo.modalidades.filter(modo =>
     origen.modalidades.includes(modo.id) && cubreDistancia(modo, distanciaKm));
   exigir(viables.length, 'Ninguna modalidad de la sucursal de origen cubre la distancia hasta el destino.', 'sucursalDestino');
@@ -128,7 +152,7 @@ export function cotizar(catalogo, entrada) {
 
   viables = viables.filter(modo => entrada.tipoContenido !== 'frío' || modo.refrigerada);
   exigir(viables.length, 'Ninguna modalidad compatible con este trayecto y paquete admite cadena de frío.', 'tipoContenido');
-
+  // Cálculo de tarifas, tiempos y emisiones para cada modalidad viable
   return viables.map(modo => {
     const emisionesKgCO2e = emisiones(modo, distanciaKm, entrada.pesoRealKg);
     const ahorroLimpioKgCO2e = modo.bajaEmision ? Math.max(0, referenciaKgCO2e - emisionesKgCO2e) : 0;
@@ -141,7 +165,9 @@ export function cotizar(catalogo, entrada) {
     };
   }).sort((a, b) => a.emisionesKgCO2e - b.emisionesKgCO2e);
 }
-
+/**
+ * Normaliza y valida cadenas de fecha a formato estándar ISO-8601.
+ */
 function fechaIso(valor, campo = 'fecha') {
   const local = /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor + 'T00:00:00' : valor;
   const fecha = new Date(local);
@@ -150,7 +176,9 @@ function fechaIso(valor, campo = 'fecha') {
   exigir(/^\d{4}-/.test(iso), 'Indique una fecha con un año de cuatro dígitos.', campo);
   return iso;
 }
-
+/**
+ * Crea un nuevo envío con guía correlativa (ENV-AAAA-00001) o actualiza uno existente en estado 'registrado'.
+ */
 export function registrarEnvio(estado, catalogo, entrada, guia = null, fecha = new Date().toISOString()) {
   const existente = guia ? buscarEnvio(estado, guia) : null;
   exigir(!existente || existente.estado === 'registrado', 'Solo se puede corregir un envío registrado.');

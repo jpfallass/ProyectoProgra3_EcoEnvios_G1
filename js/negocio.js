@@ -112,12 +112,24 @@ export function cotizar(catalogo, entrada) {
   const paquete = verificarPaquete(catalogo.politica, entrada);
   const { pesoVolumetricoKg, pesoFacturableKg, dimensionMayor } = paquete;
   const referenciaKgCO2e = emisiones(modoPorId(catalogo, 'furgoneta'), distanciaKm, entrada.pesoRealKg);
-  return catalogo.modalidades.filter(modo =>
-    origen.modalidades.includes(modo.id) && cubreDistancia(modo, distanciaKm) &&
-    pesoFacturableKg <= modo.capacidadKg && dimensionMayor <= modo.dimensionCm &&
-    (modo.id !== 'bicicleta' || pesoFacturableKg < modo.capacidadKg) &&
-    (entrada.tipoContenido !== 'frío' || modo.refrigerada)
-  ).map(modo => {
+  const campoDimension = ['largo', 'ancho', 'alto'].find(campo => entrada.dimensionesCm[campo] === dimensionMayor);
+  const campoPeso = pesoVolumetricoKg > entrada.pesoRealKg ? campoDimension : 'pesoRealKg';
+
+  let viables = catalogo.modalidades.filter(modo =>
+    origen.modalidades.includes(modo.id) && cubreDistancia(modo, distanciaKm));
+  exigir(viables.length, 'Ninguna modalidad de la sucursal de origen cubre la distancia hasta el destino.', 'sucursalDestino');
+
+  viables = viables.filter(modo => modo.id === 'bicicleta'
+    ? pesoFacturableKg < modo.capacidadKg : pesoFacturableKg <= modo.capacidadKg);
+  exigir(viables.length, 'Ninguna modalidad para este trayecto admite el peso facturable. Revise el peso y las dimensiones.', campoPeso);
+
+  viables = viables.filter(modo => dimensionMayor <= modo.dimensionCm);
+  exigir(viables.length, 'Las dimensiones del paquete superan el límite de las modalidades disponibles para este trayecto.', campoDimension);
+
+  viables = viables.filter(modo => entrada.tipoContenido !== 'frío' || modo.refrigerada);
+  exigir(viables.length, 'Ninguna modalidad compatible con este trayecto y paquete admite cadena de frío.', 'tipoContenido');
+
+  return viables.map(modo => {
     const emisionesKgCO2e = emisiones(modo, distanciaKm, entrada.pesoRealKg);
     const ahorroLimpioKgCO2e = modo.bajaEmision ? Math.max(0, referenciaKgCO2e - emisionesKgCO2e) : 0;
     return {
@@ -134,7 +146,9 @@ function fechaIso(valor, campo = 'fecha') {
   const local = /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor + 'T00:00:00' : valor;
   const fecha = new Date(local);
   exigir(typeof valor === 'string' && Number.isFinite(fecha.getTime()), 'Indique una fecha válida.', campo);
-  return fecha.toISOString();
+  const iso = fecha.toISOString();
+  exigir(/^\d{4}-/.test(iso), 'Indique una fecha con un año de cuatro dígitos.', campo);
+  return iso;
 }
 
 export function registrarEnvio(estado, catalogo, entrada, guia = null, fecha = new Date().toISOString()) {
@@ -148,8 +162,7 @@ export function registrarEnvio(estado, catalogo, entrada, guia = null, fecha = n
   }
   const opciones = cotizar(catalogo, entrada);
   const opcion = opciones.find(item => item.modalidad === entrada.modalidad);
-  exigir(opcion, opciones.length ? 'Seleccione una de las modalidades viables.' :
-    'Ninguna modalidad disponible admite este paquete en el trayecto.', 'modalidad');
+  exigir(opcion, 'Seleccione una de las modalidades viables.', 'modalidad');
   const datos = {
     clienteRemitente: entrada.clienteRemitente, clienteDestinatario: entrada.clienteDestinatario,
     sucursalOrigen: entrada.sucursalOrigen, sucursalDestino: entrada.sucursalDestino,

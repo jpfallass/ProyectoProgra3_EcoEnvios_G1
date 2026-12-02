@@ -19,7 +19,8 @@ function opciones(lista) {
 function mostrarError(formulario, zona, error) {
   zona.textContent = error.message;
   const control = formulario.elements.namedItem(error.campo);
-  if (control && typeof control.focus === "function") control.focus();
+  if (typeof control?.focus === "function") control.focus();
+  else formulario.querySelector('button[type="submit"]').focus();
 }
 
 function avisarRestriccion(formulario, zona) {
@@ -54,7 +55,7 @@ function iniciarClientes(ctx) {
     <div class="tabla-scroll"><table><caption>Directorio de clientes</caption>
       <thead><tr><th scope="col">Identificación</th><th scope="col">Nombre</th><th scope="col">Contacto</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
       <tbody id="filas-clientes"></tbody></table></div>
-    <p id="sin-clientes" hidden>No hay clientes que coincidan.</p>
+    <p id="sin-clientes" role="status" aria-live="polite"></p>
     <section id="historial-cliente" hidden aria-labelledby="titulo-historial-cliente">
       <h3 id="titulo-historial-cliente" tabindex="-1">Historial de envíos</h3>
       <p id="facturado-cliente"></p>
@@ -94,7 +95,9 @@ function iniciarClientes(ctx) {
         <button type="button" data-accion="editar">Editar</button>
         <button type="button" data-accion="historial">Historial</button>
         <button type="button" data-accion="eliminar">Eliminar</button></div></td>`);
-    porId("sin-clientes").hidden = visibles.length > 0;
+    const aviso = porId("sin-clientes");
+    const mensaje = visibles.length ? "" : "No hay clientes que coincidan.";
+    if (aviso.textContent !== mensaje) aviso.textContent = mensaje;
     const cliente = ctx.estado.clientes.find(c => c.identificacion === historialDe && !c.eliminado);
     porId("historial-cliente").hidden = !cliente;
     if (!cliente) return;
@@ -238,7 +241,8 @@ function iniciarEnvios(ctx) {
     </form>
     <form id="form-confirmar" hidden>
       <fieldset><legend>Modalidades disponibles</legend>
-        <div class="tabla-scroll"><table><caption>Comparación para este envío</caption>
+        <div id="comparacion-envio" class="tabla-scroll" tabindex="0" role="region" aria-labelledby="titulo-comparacion">
+          <table><caption id="titulo-comparacion">Comparación para este envío</caption>
           <thead><tr><th scope="col">Modalidad</th><th scope="col">Tarifa</th><th scope="col">Emisiones (kg CO₂e)</th><th scope="col">Tiempo estimado (h)</th></tr></thead>
           <tbody id="filas-modalidades"></tbody></table></div>
       </fieldset>
@@ -321,7 +325,6 @@ function iniciarEnvios(ctx) {
     ocultarCotizacion();
     try {
       opcionesEnvio = cotizar(catalogo, leerEntrada());
-      if (!opcionesEnvio.length) throw new Error("No hay una modalidad viable para las características del paquete y el trayecto.");
       const seleccion = opcionesEnvio.some(o => o.modalidad === modoAnterior) ? modoAnterior : opcionesEnvio[0].modalidad;
       filas(porId("filas-modalidades"), opcionesEnvio, o => o.modalidad, o => `
         <th scope="row"><input id="modo-${escapar(o.modalidad)}" type="radio" name="modalidad" required value="${escapar(o.modalidad)}">
@@ -331,7 +334,7 @@ function iniciarEnvios(ctx) {
       control.checked = true;
       confirmar.hidden = false;
       mostrarResumen();
-      control.focus();
+      porId("comparacion-envio").focus();
     } catch (error) {
       mostrarError(formulario, errorEnvio, error);
     }
@@ -348,6 +351,7 @@ function iniciarEnvios(ctx) {
       await ctx.guardar(estado => { guardado = registrarEnvio(estado, catalogo, entrada, guiaEditada); });
       const accion = guiaEditada ? "actualizado" : "registrado";
       terminarEdicion();
+      campos.clienteRemitente.focus();
       ctx.avisar(`Envío ${accion}. Guía ${guardado.codigoGuia}.`);
     } catch (error) {
       ocultarCotizacion();
@@ -367,7 +371,10 @@ function iniciarEnvios(ctx) {
     porId("cancelar-envio").hidden = true;
     porId("confirmar-envio").textContent = "Confirmar registro";
   }
-  porId("cancelar-envio").addEventListener("click", terminarEdicion);
+  porId("cancelar-envio").addEventListener("click", () => {
+    terminarEdicion();
+    campos.clienteRemitente.focus();
+  });
 
   return function actualizar() {
     const visibles = ctx.estado.clientes.filter(c => c.activo && !c.eliminado);

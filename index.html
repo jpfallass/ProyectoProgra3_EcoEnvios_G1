@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoEnvíos S.A. | Gestión de envíos</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link id="estilo-oscuro" rel="stylesheet" href="css/oscuro.css" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="css/impresion.css" media="print">
+</head>
+<body>
+  <a class="saltar-contenido" href="#contenido-principal">Saltar al contenido</a>
+  <header>
+    <h1>EcoEnvíos S.A.</h1>
+    <p>Gestión de envíos y distribución</p>
+  </header>
+  <nav aria-label="Navegación principal" hidden>
+    <ul>
+      <li><a href="#registro">Registro</a></li>
+      <li><a href="#clientes">Clientes</a></li>
+      <li><a href="#catalogo">Sucursales</a></li>
+      <li><a href="#despacho">Despacho</a></li>
+      <li><a href="#seguimiento">Seguimiento</a></li>
+      <li><a href="#inventario">Inventario</a></li>
+      <li><a href="#panel">Panel</a></li>
+      <li><a href="#configuracion">Configuración</a></li>
+    </ul>
+  </nav>
+  <main id="contenido-principal" tabindex="-1">
+    <noscript><p>Active JavaScript en el navegador y vuelva a cargar esta página para trabajar con los envíos.</p></noscript>
+    <aside id="avisos" aria-label="Avisos de la operación">
+      <p id="mensaje" role="status" aria-live="polite">Cargando el catálogo de sucursales…</p>
+      <button id="reintentar" type="button" hidden>Reintentar carga</button>
+    </aside>
+    <section id="registro" aria-labelledby="titulo-registro" hidden>
+      <h2 id="titulo-registro">Registro de envíos</h2>
+    </section>
+    <section id="clientes" aria-labelledby="titulo-clientes" hidden>
+      <h2 id="titulo-clientes">Clientes</h2>
+    </section>
+    <section id="catalogo" aria-labelledby="titulo-catalogo" hidden>
+      <h2 id="titulo-catalogo">Catálogo de sucursales</h2>
+      <div class="tabla-scroll">
+        <table>
+          <caption>Capacidad de bodega y transporte por sucursal</caption>
+          <thead><tr><th scope="col">Código</th><th scope="col">Sucursal</th><th scope="col">Capacidad</th><th scope="col">Modalidades disponibles</th><th scope="col">Tarifa base</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="despacho" aria-labelledby="titulo-despacho" hidden>
+      <h2 id="titulo-despacho">Despacho de rutas</h2>
+    </section>
+    <section id="seguimiento" aria-labelledby="titulo-seguimiento" hidden>
+      <h2 id="titulo-seguimiento">Seguimiento de envíos</h2>
+    </section>
+    <section id="inventario" aria-labelledby="titulo-inventario" hidden>
+      <h2 id="titulo-inventario">Inventario de bodega</h2>
+    </section>
+    <section id="panel" aria-labelledby="titulo-panel" hidden>
+      <h2 id="titulo-panel">Indicadores de operación y sostenibilidad</h2>
+    </section>
+    <section id="configuracion" aria-labelledby="titulo-configuracion" hidden>
+      <h2 id="titulo-configuracion">Configuración</h2>
+    </section>
+  </main>
+  <footer>Proyecto final de Programación III · UIA</footer>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
